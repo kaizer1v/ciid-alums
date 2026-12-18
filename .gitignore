@@ -1,0 +1,16 @@
+# python
+.venv/
+__pycache__/
+*.pyc
+
+# node
+node_modules/
+
+# secrets
+.env
+
+# raw scrapes stay local (re-create with the scraper)
+data/raw/*
+!data/raw/.gitkeep
+
+.DS_Store

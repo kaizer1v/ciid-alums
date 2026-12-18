@@ -1,0 +1,9 @@
+[project]
+name = "ciid-alums-scraper"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+  "requests>=2.32",
+  "beautifulsoup4>=4.12",
+  "lxml>=5.0",
+]

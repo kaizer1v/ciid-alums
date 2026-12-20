@@ -17,11 +17,13 @@
 | `image_url` | string \| null | Profile photo (absolute URL) |
 | `profile_url` | string \| null | Detail page on www.ciid.dk; used to remove duplicates |
 | `linkedin_url` | string \| null | From the profile page (`a.link-block-43`) |
+| `portfolio_site` | string \| null | Personal site/portfolio linked next to LinkedIn (`a.link-block-42`) |
 | `about` | string \| null | Bio paragraphs merged into plain text |
 | `keywords` | string[] \| null | Design-related terms found in `about` (disciplines, roles, domains, tools, interests), in order of first mention. Vocabulary lives in `scraper/keywords.py`. `null` when there is no bio. |
 | `source` | string | File or page the record came from |
 
 ## Known gaps
 - 16 of 323 have no `country` on the site.
-- 16 of 323 have no `linkedin_url`. One (Ritika Mathur) links to a LinkedIn *search* URL, not a profile, and is kept as published.
+- 15 of 323 have no `linkedin_url`. One (Ritika Mathur) links to a LinkedIn *search* URL, not a profile, and is kept as published.
 - 234 of 323 have no `about`: their pages contain no bio text.
+- Only 11 of 323 list a `portfolio_site`. Some are Behance pages or a short link (`figma.fun`), kept as published.

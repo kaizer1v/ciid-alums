@@ -108,22 +108,32 @@ def parse_alums(html: str, base_url: str, source: str) -> list[dict]:
 
 def parse_profile(html: str) -> dict:
   """
-  Pull the LinkedIn link and bio from one alum's detail page.
+  Pull the LinkedIn link, personal website and bio from one alum's detail page.
 
-    <a href="https://www.linkedin.com/in/..." class="link-block-43 w-inline-block">
+    <div class="div-block-254">
+      <a href="https://www.linkedin.com/in/..." class="link-block-43 w-inline-block">  <- LinkedIn icon
+      <a href="https://alecdavis.design/" class="link-block-42 w-inline-block">       <- link icon
+    </div>
     <div class="rich-text-block-18 w-richtext"><p>...</p><p>...</p></div>
 
-  Returns {"linkedin_url": str | None, "about": str | None}.
+  Webflow keeps unused links in the page but hides them with
+  .w-condition-invisible and href="#", so those are ignored.
+
+  Returns {"linkedin_url", "portfolio_site", "about"}, each str | None.
   """
   soup = BeautifulSoup(html, "lxml")
 
-  # only trust hrefs that really point at LinkedIn (hidden/empty
-  # Webflow links can have "#" or nothing)
   linkedin = None
   for a in soup.select("a.link-block-43.w-inline-block[href]"):
-    if "linkedin.com" in a["href"]:
+    # lower() because some are written "LinkedIn.com"
+    if "linkedin.com" in a["href"].lower():
       linkedin = a["href"].strip()
       break
+
+  portfolio = None
+  site = soup.select_one("a.link-block-42.w-inline-block:not(.w-condition-invisible)[href]")
+  if site and site["href"].strip() not in ("", "#"):
+    portfolio = site["href"].strip()
 
   about = None
   # the two classes together; this skips the look-alike
@@ -136,4 +146,4 @@ def parse_profile(html: str) -> dict:
       paragraphs = [plain_text(block.get_text(" "))]
     about = " ".join(p for p in paragraphs if p) or None
 
-  return {"linkedin_url": linkedin, "about": about}
+  return {"linkedin_url": linkedin, "portfolio_site": portfolio, "about": about}

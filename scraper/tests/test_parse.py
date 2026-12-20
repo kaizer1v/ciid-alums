@@ -49,6 +49,7 @@ class TestParseProfile(unittest.TestCase):
     html = (Path(__file__).parent / "fixtures" / "profile.html").read_text(encoding="utf-8")
     row = parse_profile(html)
     self.assertEqual(row["linkedin_url"], "https://www.linkedin.com/in/andres-gomez-89443017a/")
+    self.assertIsNone(row["portfolio_site"])  # hidden link-block-42 with href="#"
     self.assertTrue(row["about"].startswith("Andrés Gómez is an Industrial Design Engineer"))
     # merged paragraphs: no line breaks, no zero-width chars, no curly dashes
     for bad in ["\n", "\u200d", "\u2014", "  "]:
@@ -56,8 +57,18 @@ class TestParseProfile(unittest.TestCase):
 
   def test_missing_pieces_are_none(self):
     from parse import parse_profile
-    self.assertEqual(parse_profile("<html><a class='link-block-43 w-inline-block' href='#'></a></html>"),
-                     {"linkedin_url": None, "about": None})
+    html = ("<html><a class='link-block-43 w-inline-block' href='#'></a>"
+            "<a class='link-block-42 w-inline-block w-condition-invisible' href='#'></a></html>")
+    self.assertEqual(parse_profile(html),
+                     {"linkedin_url": None, "portfolio_site": None, "about": None})
+
+  def test_portfolio_and_mixed_case_linkedin(self):
+    from parse import parse_profile
+    html = ("<div><a class='link-block-43 w-inline-block' href='http://LinkedIn.com/in/jill'></a>"
+            "<a class='link-block-42 w-inline-block' href='https://alecdavis.design/'></a></div>")
+    row = parse_profile(html)
+    self.assertEqual(row["linkedin_url"], "http://LinkedIn.com/in/jill")
+    self.assertEqual(row["portfolio_site"], "https://alecdavis.design/")
 
   def test_plain_text(self):
     from parse import plain_text

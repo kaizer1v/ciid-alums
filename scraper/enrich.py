@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 from urllib.parse import urlparse
 
-from config import BASE_URL
+from config import BASE_URL, FIELDS
 from fetch import allowed_by_robots, fetch
 from parse import parse_profile
 from store import write_json
@@ -31,6 +31,7 @@ def main():
     url = alum.get("profile_url")
     # set the keys up front so every record has the same shape
     alum["linkedin_url"] = None
+    alum["portfolio_site"] = None
     alum["about"] = None
     if not url:
       continue
@@ -49,9 +50,12 @@ def main():
     if i % 25 == 0:
       print(f"{i}/{len(alums)}", flush=True)
 
+  # same key order in every record (FIELDS first, anything else after)
+  alums = [{**{k: a.get(k) for k in FIELDS}, **a} for a in alums]
   write_json(alums, DATA)
   print(f"done: {len(alums)} records")
   print(f"  with linkedin: {sum(1 for a in alums if a['linkedin_url'])}")
+  print(f"  with portfolio:{sum(1 for a in alums if a['portfolio_site'])}")
   print(f"  with about:    {sum(1 for a in alums if a['about'])}")
   print(f"  failed pages:  {len(failed)}")
   for url in failed:

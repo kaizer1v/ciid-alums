@@ -23,6 +23,8 @@ FIELDS = [
   "image_url",
   "profile_url",
   "linkedin_url",
+  "portfolio_site",
   "about",
+  "keywords",
   "source",
 ]
